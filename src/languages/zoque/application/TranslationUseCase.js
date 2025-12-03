@@ -1,12 +1,15 @@
-export default class TranslationUseCase {
-  constructor({ repository, translationService }) {
+export class TranslationUseCase {
+  constructor(repository, translationService) {
     this.repository = repository;
     this.translationService = translationService;
   }
 
   async translate(word) {
     const found = await this.repository.findByWord(word);
+    
+    // Validación de seguridad
     if (!found) return null;
+
     return this.translationService.toDTO(found);
   }
 

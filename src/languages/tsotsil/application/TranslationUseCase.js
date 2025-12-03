@@ -1,12 +1,17 @@
 export class TranslationUseCase {
-  constructor(repository, translationService) {
+  constructor(repository, service) {
     this.repository = repository;
-    this.translationService = translationService;
+    this.service = service;
   }
 
-  async translate(word) {
-    const found = await this.repository.findByWord(word);
+  async translate(text) {
+    const found = await this.repository.findByWord(text);
 
-    return this.translationService.translateWord(found);
+    if (!found) {
+      return null;
+    }
+
+    // El servicio se encarga de dar el formato correcto
+    return this.service.translate(found);
   }
 }

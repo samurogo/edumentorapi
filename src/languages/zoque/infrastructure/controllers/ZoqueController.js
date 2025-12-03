@@ -1,57 +1,67 @@
 import { ZoqueRepository } from "../adapters/ZoqueRepository.js";
 import { TranslationService } from "../../domain/services/TranslationService.js";
-import TranslationUseCase from "../../application/TranslationUseCase.js";
-
-const repo = new ZoqueRepository();
-const service = new TranslationService();
-const usecase = new TranslationUseCase({ repository: repo, translationService: service });
+import { TranslationUseCase } from "../../application/TranslationUseCase.js";
 
 export class ZoqueController {
-  
-  async translate(req, res) {
+  constructor() {
+    // Inyección de dependencias correcta
+    this.repo = new ZoqueRepository();
+    this.service = new TranslationService();
+    // Pasamos argumentos posicionales (repo, service) para coincidir con las otras lenguas
+    this.useCase = new TranslationUseCase(this.repo, this.service);
+  }
+
+  translate = async (req, res) => {
     try {
-      const { palabra } = req.params;
-      if (!palabra)
-        return res.status(400).json({ ok: false, message: "palabra requerida" });
+      const { text } = req.body; // Ahora recibimos "text" en el body
 
-      const result = await usecase.translate(palabra);
-      if (!result)
-        return res.status(404).json({ ok: false, message: "no encontrada" });
+      if (!text) {
+        return res.status(400).json({ 
+            success: false, 
+            message: "Por favor envía texto para traducir." 
+        });
+      }
 
-      return res.json({ ok: true, data: result });
-    } catch (err) {
-      console.error(err);
-      return res.status(500).json({ ok: false, message: "error del servidor" });
+      const result = await this.useCase.translate(text);
+
+      if (!result) {
+        return res.status(200).json({
+          success: true,
+          found: false,
+          original: text,
+          message: "No se encontró traducción directa en Zoque."
+        });
+      }
+
+      return res.status(200).json({
+        success: true,
+        found: true,
+        data: result
+      });
+
+    } catch (error) {
+      console.error("Error en ZoqueController:", error);
+      return res.status(500).json({ success: false, message: "Error interno del servidor" });
     }
   }
 
-  async add(req, res) {
+  // Mantenemos tus métodos extra adaptados al nuevo estilo (arrow functions)
+  add = async (req, res) => {
     try {
       const { palabra, traduccion, ejemplos } = req.body;
-      if (!palabra || !traduccion)
-        return res
-          .status(400)
-          .json({ ok: false, message: "palabra y traduccion necesarias" });
-
-      const created = await usecase.add({ palabra, traduccion, ejemplos });
-      return res.status(201).json({ ok: true, id: created._id });
+      const created = await this.useCase.add({ palabra, traduccion, ejemplos });
+      res.status(201).json({ success: true, id: created._id });
     } catch (err) {
-      console.error(err);
-      if (err.code === 11000)
-        return res.status(409).json({ ok: false, message: "entrada duplicada" });
-
-      return res.status(500).json({ ok: false, message: "error del servidor" });
+      res.status(500).json({ success: false, error: err.message });
     }
   }
 
-  async list(req, res) {
+  list = async (req, res) => {
     try {
-      const limit = parseInt(req.query.limit || "100", 10);
-      const data = await usecase.listAll(limit);
-      return res.json({ ok: true, data });
+      const data = await this.useCase.listAll();
+      res.json({ success: true, data });
     } catch (err) {
-      console.error(err);
-      return res.status(500).json({ ok: false, message: "error del servidor" });
+      res.status(500).json({ success: false, error: err.message });
     }
   }
 }

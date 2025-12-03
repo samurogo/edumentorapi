@@ -4,8 +4,9 @@ import { ZoqueController } from "../infrastructure/controllers/ZoqueController.j
 const router = express.Router();
 const controller = new ZoqueController();
 
-router.get("/translate/:palabra", (req, res) => controller.translate(req, res));
-router.post("/add", (req, res) => controller.add(req, res));
-router.get("/list", (req, res) => controller.list(req, res));
+// Estandarizado a POST
+router.post("/translate", controller.translate);
+router.post("/add", controller.add); // Mantenemos add por si lo usas
+router.get("/list", controller.list); // Mantenemos list
 
 export default router;

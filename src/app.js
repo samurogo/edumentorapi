@@ -1,7 +1,17 @@
-const express = require("express");
-const cors = require("cors");
-require("dotenv").config();
-const connectDB = require("./config/database");
+import express from "express";
+import cors from "cors";
+import dotenv from "dotenv";
+import connectDB from "./config/database.js";
+
+
+import tsotsilRoutes from "./languages/tsotsil/routes/tsotsil.routes.js";
+
+
+import tseltalRoutes from "./languages/tseltal/routes/tseltal.routes.js";
+import zoqueRoutes from "./languages/zoque/routes/zoque.routes.js";
+import tojolabalRoutes from "./languages/tojolabal/routes/tojolabal.routes.js";
+
+dotenv.config();
 
 // Conectar a MongoDB
 connectDB();
@@ -12,14 +22,11 @@ const app = express();
 app.use(cors());
 app.use(express.json());
 
-// RUTAS DE CADA LENGUA
-const tsotsilRoutes = require("./languages/tsotsil/routes/tsotsil.routes");
-const tseltalRoutes = require("./languages/tseltal/routes/tseltal.routes");
-const zoqueRoutes = require("./languages/zoque/routes/zoque.routes");
-const tojolabalRoutes = require("./languages/tojolabal/routes/tojolabal.routes");
 
-// Registro de rutas
+// ✅ Solo registramos Tsotsil por ahora
 app.use("/api/tsotsil", tsotsilRoutes);
+
+
 app.use("/api/tseltal", tseltalRoutes);
 app.use("/api/zoque", zoqueRoutes);
 app.use("/api/tojolabal", tojolabalRoutes);
@@ -28,8 +35,9 @@ app.use("/api/tojolabal", tojolabalRoutes);
 app.get("/", (req, res) => {
     res.json({
         message: "API de Traducción de Lenguas Indígenas funcionando correctamente 🚀",
-        lenguas: ["tsotsil", "tseltal", "zoque", "tojolabal"]
+        // Solo mostramos la que funciona
+        lenguas_activas: ["tsotsil"] 
     });
 });
 
-module.exports = app;
+export default app;

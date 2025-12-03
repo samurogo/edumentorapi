@@ -1,12 +1,15 @@
 export class TranslationService {
 
-  translateWord(wordEntity) {
+  translate(wordEntity) {
     if (!wordEntity) return null;
 
     return {
-      palabra: wordEntity.word,
-      traduccion: wordEntity.translation,
-      ejemplos: wordEntity.examples
+      // Estandarizamos la salida para el Frontend
+      id: wordEntity._id,
+      original: wordEntity.word,          // Mapeamos 'word' a 'original'
+      traduccion: wordEntity.translation, // Mapeamos 'translation' a 'traduccion'
+      ejemplos: wordEntity.examples || [],
+      lengua: "tsotsil"
     };
   }
 }

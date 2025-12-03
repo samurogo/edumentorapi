@@ -2,23 +2,44 @@ import { TsotsilRepository } from "../adapters/TsotsilRepository.js";
 import { TranslationService } from "../../domain/services/TranslationService.js";
 import { TranslationUseCase } from "../../application/TranslationUseCase.js";
 
-const repo = new TsotsilRepository();
-const service = new TranslationService();
-const useCase = new TranslationUseCase(repo, service);
-
 export class TsotsilController {
+  constructor() {
+    this.repo = new TsotsilRepository();
+    this.service = new TranslationService();
+    this.useCase = new TranslationUseCase(this.repo, this.service);
+  }
 
-  async translate(req, res) {
-    const { word } = req.params;
+  translate = async (req, res) => {
+    try {
+      const { text } = req.body;
 
-    const result = await useCase.translate(word);
+      if (!text) {
+        return res.status(400).json({ 
+            success: false, 
+            message: "Por favor envía texto para traducir." 
+        });
+      }
 
-    if (!result) {
-      return res.status(404).json({
-        message: "Palabra no encontrada en Tsotsil."
+      const result = await this.useCase.translate(text);
+
+      if (!result) {
+        return res.status(200).json({
+          success: true,
+          found: false,
+          original: text,
+          message: "No se encontró traducción directa en Tsotsil."
+        });
+      }
+
+      return res.status(200).json({
+        success: true,
+        found: true,
+        data: result
       });
-    }
 
-    res.json(result);
+    } catch (error) {
+      console.error("Error en TsotsilController:", error);
+      return res.status(500).json({ success: false, message: "Error interno." });
+    }
   }
 }

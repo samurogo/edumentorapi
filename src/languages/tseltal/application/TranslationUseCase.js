@@ -1,24 +1,30 @@
-// Caso de uso: orquesta repositorio + servicios de dominio
-export default class TranslationUseCase {
-  constructor({ repository, translationService }) {
+// src/languages/tseltal/application/TranslationUseCase.js
+
+// 1. Quitamos 'default' para que coincida con el import { TranslationUseCase }
+export class TranslationUseCase {
+  
+  // 2. Quitamos las llaves {} para recibir los argumentos en orden
+  constructor(repository, translationService) {
     this.repository = repository;
     this.translationService = translationService;
   }
 
-  // Buscar traducción exacta por palabra
   async translate(word) {
+    // 3. Validación de seguridad (por si el repo falla)
     const found = await this.repository.findByWord(word);
-    if (!found) return null;
+    
+    if (!found) {
+      return null;
+    }
+
+    // Usamos el servicio para dar formato
     return this.translationService.toDTO(found);
   }
 
-  // Agregar nueva palabra
   async add(entry) {
-    // entry: { palabra, traduccion, ejemplos }
     return this.repository.create(entry);
   }
 
-  // Obtener todas (por si quieres listados)
   async listAll(limit = 100) {
     return this.repository.getAll(limit);
   }
